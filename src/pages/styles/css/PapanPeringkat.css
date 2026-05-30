@@ -1,0 +1,487 @@
+/* ═══════════════════════════════════════════════════
+   Papan Peringkat – Belajar MTK  |  Modern UI Panel
+   ═══════════════════════════════════════════════════ */
+
+/* ── Root ─────────────────────────────────────────── */
+.pp-root {
+  padding: 28px 28px 100px; /* Increased bottom padding for fixed rank box */
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  max-width: 100%;
+}
+
+/* ── Header ───────────────────────────────────────── */
+.pp-title {
+  font-family: 'Outfit', sans-serif;
+  font-size: 2.6rem;
+  font-weight: 900;
+  color: var(--sd-navy, #1a237e);
+  letter-spacing: -1px;
+  margin: 0 0 10px;
+}
+.sd-dark .pp-title { color: var(--sd-text-hi); }
+.pp-subtitle {
+  font-size: 0.9rem;
+  color: var(--sd-text-muted, #6b7280);
+  line-height: 1.65;
+  max-width: 520px;
+}
+
+/* ── Podium grid ──────────────────────────────────── */
+.pp-podium {
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+}
+
+/* ── Podium card ──────────────────────────────────── */
+.pp-pod-card {
+  flex: 1;
+  background: var(--sd-card-bg, #fff);
+  border: 1.5px solid var(--sd-border, #e8eaf0);
+  border-radius: 20px;
+  padding: 24px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  box-shadow: var(--sd-shadow);
+  position: relative;
+  transition: transform 0.15s;
+  text-align: center;
+}
+.pp-pod-card:hover { transform: translateY(-4px); }
+
+/* Featured (rank 1) card */
+.pp-pod-card-first {
+  border-top: 3px solid var(--sd-teal, #00897b);
+  padding-top: 12px;
+  box-shadow: 0 6px 28px rgba(0,137,123,0.18);
+}
+
+/* Rank number badge */
+.pp-pod-rank {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--sd-bg, #f0f2fc);
+  border: 1.5px solid var(--sd-border, #e8eaf0);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Outfit', sans-serif;
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: var(--sd-text-muted, #6b7280);
+}
+
+/* Trophy icon */
+.pp-trophy-wrap {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--sd-teal, #00897b);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 14px rgba(0,137,123,0.35);
+}
+.pp-trophy-wrap svg { width: 26px; height: 26px; }
+
+/* Avatar wrapper */
+.pp-pod-avatar-wrap {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 2.5px solid var(--sd-border, #e8eaf0);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.pp-pod-avatar-first {
+  width: 84px;
+  height: 84px;
+  border-color: var(--sd-teal, #00897b);
+  box-shadow: 0 0 0 4px rgba(0,137,123,0.15);
+}
+
+/* Name + major */
+.pp-pod-info { display: flex; flex-direction: column; gap: 3px; }
+.pp-pod-name {
+  font-family: 'Outfit', sans-serif;
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--sd-navy, #1a237e);
+  margin: 0;
+}
+.pp-pod-name-first { font-size: 1.15rem; color: var(--sd-teal, #00897b); }
+.sd-dark .pp-pod-name { color: var(--sd-text-hi); }
+.pp-pod-major {
+  font-size: 0.78rem;
+  color: var(--sd-text-muted, #6b7280);
+}
+
+/* XP pill */
+.pp-pod-xp {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 16px;
+  border-radius: 99px;
+  font-family: 'Outfit', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 700;
+  background: #e0f2f1;
+  color: #00695c;
+}
+.pp-pod-xp-first {
+  background: var(--sd-teal, #00897b);
+  color: #fff;
+  font-size: 1rem;
+  padding: 8px 20px;
+  box-shadow: 0 3px 12px rgba(0,137,123,0.35);
+}
+
+/* Breakdown */
+.pp-breakdown {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding-top: 8px;
+  border-top: 1px solid var(--sd-border, #e8eaf0);
+  margin-top: 4px;
+}
+.pp-breakdown-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.pp-bl {
+  font-size: 0.78rem;
+  color: var(--sd-text-muted, #6b7280);
+}
+.pp-bv {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--sd-text, #374151);
+}
+.pp-breakdown-hard .pp-bl,
+.pp-breakdown-hard .pp-bv {
+  color: var(--sd-navy, #1a237e);
+  font-weight: 700;
+}
+
+/* ── Global Rankings card ─────────────────────────── */
+.pp-global-card {
+  background: var(--sd-card-bg, #fff);
+  border: 1px solid var(--sd-border, #e8eaf0);
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: var(--sd-shadow);
+}
+
+.pp-global-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 24px 12px;
+}
+.pp-global-title {
+  font-family: 'Outfit', sans-serif;
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: var(--sd-teal, #00897b);
+  margin: 0;
+}
+.pp-global-tag {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--sd-text-muted, #6b7280);
+}
+
+/* Ranking rows */
+.pp-rank-list {
+  display: flex;
+  flex-direction: column;
+}
+.pp-rank-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 24px;
+  border-top: 1px solid var(--sd-border, #e8eaf0);
+  transition: background 0.15s;
+}
+.pp-rank-row:hover { background: var(--sd-bg, #f0f2fc); }
+
+.pp-rank-num {
+  font-family: 'Outfit', sans-serif;
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: var(--sd-text-muted, #9ca3af);
+  width: 20px;
+  text-align: center;
+  flex-shrink: 0;
+}
+.pp-rank-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  overflow: hidden;
+  flex-shrink: 0;
+  border: 1.5px solid var(--sd-border, #e8eaf0);
+}
+.pp-rank-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.pp-rank-name {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--sd-text-hi, #111827);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pp-rank-major {
+  font-size: 0.74rem;
+  color: var(--sd-text-muted, #6b7280);
+}
+
+.pp-rank-breakdown {
+  display: flex;
+  gap: 12px;
+  flex-shrink: 0;
+}
+.pp-rbd-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.78rem;
+  color: var(--sd-text-muted, #6b7280);
+  font-weight: 500;
+}
+.pp-rbd-lbl {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--sd-text-muted, #9ca3af);
+  letter-spacing: 0.3px;
+}
+
+.pp-rank-xp {
+  font-family: 'Outfit', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: var(--sd-teal, #00897b);
+  white-space: nowrap;
+  flex-shrink: 0;
+  min-width: 80px;
+  text-align: right;
+}
+
+/* Footer */
+.pp-global-footer {
+  padding: 16px 24px;
+  border-top: 1px solid var(--sd-border, #e8eaf0);
+  display: flex;
+  justify-content: center;
+}
+.pp-btn-view-all {
+  padding: 10px 40px;
+  border: 1.5px solid var(--sd-border, #e8eaf0);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--sd-navy, #1a237e);
+  font-family: 'Outfit', sans-serif;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+.pp-btn-view-all:hover {
+  background: var(--sd-nav-active-bg, #e8eaf6);
+  border-color: var(--sd-navy, #1a237e);
+}
+
+/* ── User Rank Box (Sticky) ───────────────────────── */
+.pp-user-rank-box {
+  position: fixed;
+  bottom: 0;
+  left: 230px; /* Match --sd-sidebar-w */
+  right: 0;
+  background: var(--sd-navy, #1a237e);
+  padding: 16px 32px;
+  box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.15);
+  z-index: 99;
+  transition: all 0.3s ease;
+}
+
+.sd-dark .pp-user-rank-box {
+  background: var(--sd-card-bg, #1e2240);
+  border-top: 1px solid var(--sd-border);
+  box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.4);
+}
+
+/* Adjust for narrow sidebar (tablet) */
+@media (max-width: 1024px) {
+  .pp-user-rank-box {
+    left: 64px;
+  }
+}
+.pp-urb-content {
+  max-width: 944px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: #fff;
+}
+.pp-urb-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.pp-urb-rank {
+  font-family: 'Outfit', sans-serif;
+  font-size: 1.4rem;
+  font-weight: 900;
+  color: var(--sd-teal, #4db6ac);
+  min-width: 44px;
+}
+.pp-urb-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.pp-urb-label {
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  opacity: 0.8;
+}
+.pp-urb-name {
+  font-size: 1rem;
+  font-weight: 700;
+  font-family: 'Outfit', sans-serif;
+}
+.pp-urb-right {
+  text-align: right;
+}
+.pp-urb-xp {
+  font-family: 'Outfit', sans-serif;
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.12);
+  padding: 6px 16px;
+  border-radius: 12px;
+}
+
+/* On desktop, hide top 3 in the global list */
+.pp-rank-row-top3 {
+  display: none;
+}
+
+/* Row highlighting for current user */
+.pp-rank-row-current {
+  background: #f0f7f7 !important;
+  border-left: 4px solid var(--sd-teal, #00897b);
+}
+.sd-dark .pp-rank-row-current {
+  background: rgba(0, 137, 123, 0.1) !important;
+}
+
+/* ── Responsive ───────────────────────────────────── */
+@media (max-width: 768px) {
+  .pp-root { padding: 16px 16px 150px; }
+  .pp-podium { display: none; }
+  .pp-rank-row-top3 { display: flex; }
+  .pp-rank-breakdown { display: none; }
+  .pp-title { font-size: 2rem; }
+  .pp-urb-rank { font-size: 1.2rem; min-width: auto; }
+  .pp-urb-name { font-size: 0.95rem; }
+  .pp-urb-xp { font-size: 0.95rem; padding: 6px 12px; white-space: nowrap; }
+  .pp-urb-left { gap: 12px; }
+  .pp-user-rank-box { 
+    position: fixed; 
+    bottom: 70px; 
+    left: 0; 
+    right: 0;
+    width: 100%;
+    margin: 0; 
+    padding: 14px 20px; 
+    box-sizing: border-box;
+    z-index: 99;
+  }
+  .pp-global-header { flex-direction: column; align-items: flex-start; gap: 8px; }
+  .pp-rank-row { padding: 12px 16px; }
+}
+
+/* ── EMPTY STATE CARD ─────────────────────────────── */
+.pp-empty-card {
+  background: var(--sd-card-bg, #fff);
+  border: 2px dashed var(--sd-border, #e8eaf0);
+  border-radius: 24px;
+  padding: 48px 32px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 20px;
+  box-shadow: var(--sd-shadow);
+  max-width: 600px;
+  margin: 32px auto;
+  animation: sd-pop-in 0.5s ease-out;
+}
+
+.pp-empty-icon-wrap {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: var(--sd-bg, #f0f2fc);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--sd-border, #e8eaf0);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.04);
+}
+
+.pp-empty-icon {
+  font-size: 3.5rem;
+  line-height: 1;
+  animation: sd-float 3s ease-in-out infinite;
+  filter: grayscale(30%);
+}
+
+.pp-empty-title {
+  font-family: 'Outfit', sans-serif;
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--sd-navy, #1a237e);
+  margin: 0;
+}
+.sd-dark .pp-empty-title { color: #fff; }
+
+.pp-empty-desc {
+  font-size: 0.92rem;
+  color: var(--sd-text-muted, #6b7280);
+  line-height: 1.65;
+  max-width: 480px;
+  margin: 0;
+}
+
+.pp-empty-actions {
+  background: var(--sd-bg, #f0f2fc);
+  border: 1px solid var(--sd-border, #e8eaf0);
+  border-radius: 16px;
+  padding: 14px 24px;
+  font-size: 0.86rem;
+  color: var(--sd-text, #374151);
+}
+

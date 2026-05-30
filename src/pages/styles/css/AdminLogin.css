@@ -1,0 +1,311 @@
+/* ═══════════════════════════════════════════════════
+   Admin Login – Belajar MTK  |  Modern Auth Interface
+   ═══════════════════════════════════════════════════ */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@700;800;900&display=swap');
+
+/* ── Root ─────────────────────────────────────────── */
+.al-root {
+  min-height: 100vh;
+  background: #eef0fa;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+  font-family: 'Inter', system-ui, sans-serif;
+  gap: 20px;
+}
+
+/* ── Two-card wrapper ─────────────────────────────── */
+.al-wrapper {
+  display: flex;
+  gap: 24px;
+  align-items: stretch;
+  width: 100%;
+  max-width: 860px;
+  animation: alFadeUp 0.4s ease both;
+}
+@keyframes alFadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── LEFT CARD ────────────────────────────────────── */
+.al-left-card {
+  flex: 1;
+  background: linear-gradient(160deg, #1a237e 0%, #283593 40%, #3949ab 70%, #5c6bc0 100%);
+  border-radius: 20px;
+  padding: 36px 32px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 20px;
+  position: relative;
+  overflow: hidden;
+  min-height: 400px;
+  box-shadow: 0 12px 40px rgba(26,35,126,0.35);
+}
+
+/* Light beam effect */
+.al-beam {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 60% 80% at 100% 100%, rgba(200,220,255,0.18) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 60% at 80% 110%, rgba(160,200,255,0.12) 0%, transparent 50%);
+  pointer-events: none;
+}
+
+/* System Access badge */
+.al-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: rgba(255,255,255,0.92);
+  border-radius: 99px;
+  padding: 7px 16px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  color: #1a237e;
+  width: fit-content;
+  position: relative;
+  z-index: 1;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+}
+.al-badge-icon { width: 14px; height: 14px; }
+
+/* Hero text */
+.al-hero { position: relative; z-index: 1; }
+.al-hero-title {
+  font-family: 'Outfit', sans-serif;
+  font-size: 2.2rem;
+  font-weight: 900;
+  color: #fff;
+  line-height: 1.1;
+  letter-spacing: -0.5px;
+  margin: 0 0 4px;
+}
+.al-hero-sub {
+  font-family: 'Outfit', sans-serif;
+  font-size: 2.2rem;
+  font-weight: 900;
+  color: #90caf9;
+  line-height: 1.1;
+  letter-spacing: -0.5px;
+  margin: 0 0 16px;
+}
+.al-hero-desc {
+  font-size: 0.87rem;
+  color: rgba(255,255,255,0.6);
+  line-height: 1.65;
+  max-width: 300px;
+  margin: 0;
+}
+
+/* ── RIGHT CARD ───────────────────────────────────── */
+.al-right-card {
+  flex: 1;
+  background: #fff;
+  border-radius: 20px;
+  padding: 40px 36px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  box-shadow: 0 4px 24px rgba(26,35,126,0.08);
+}
+.al-form-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* Header */
+.al-title {
+  font-family: 'Outfit', sans-serif;
+  font-size: 1.55rem;
+  font-weight: 800;
+  color: #1a1a2e;
+  letter-spacing: -0.3px;
+  margin: 0 0 6px;
+}
+.al-subtitle {
+  font-size: 0.86rem;
+  color: #6b7280;
+  margin: 0;
+  line-height: 1.5;
+}
+
+/* Form */
+.al-form { display: flex; flex-direction: column; gap: 16px; }
+
+.al-field { display: flex; flex-direction: column; gap: 6px; }
+
+.al-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: #6b7280;
+  text-transform: uppercase;
+}
+
+.al-label-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.al-forgot {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #3949ab;
+  text-decoration: none;
+  transition: color 0.15s;
+}
+.al-forgot:hover { color: #1a237e; }
+
+/* Input */
+.al-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.al-input-icon {
+  position: absolute;
+  left: 12px;
+  display: flex;
+  align-items: center;
+  color: #9ca3af;
+  pointer-events: none;
+}
+.al-input-icon svg { width: 16px; height: 16px; }
+
+.al-input {
+  width: 100%;
+  background: #f4f5f8;
+  border: 1.5px solid transparent;
+  border-radius: 10px;
+  padding: 12px 40px 12px 40px;
+  font-size: 0.88rem;
+  font-family: 'Inter', sans-serif;
+  color: #1a1a2e;
+  outline: none;
+  transition: border-color 0.18s, background 0.18s, box-shadow 0.18s;
+}
+.al-input::placeholder { color: #9ca3af; }
+.al-input:focus {
+  background: #fff;
+  border-color: #3949ab;
+  box-shadow: 0 0 0 3px rgba(57,73,171,0.12);
+}
+
+/* Eye toggle */
+.al-eye-btn {
+  position: absolute;
+  right: 12px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  color: #9ca3af;
+  padding: 4px;
+  transition: color 0.15s;
+}
+.al-eye-btn svg { width: 16px; height: 16px; }
+.al-eye-btn:hover { color: #374151; }
+
+/* Remember */
+.al-remember {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  user-select: none;
+}
+.al-remember input[type="checkbox"] {
+  width: 15px;
+  height: 15px;
+  accent-color: #3949ab;
+  cursor: pointer;
+}
+.al-remember-text {
+  font-size: 0.83rem;
+  color: #6b7280;
+}
+
+/* Error */
+.al-error {
+  font-size: 0.8rem;
+  color: #d32f2f;
+  background: #fde8e8;
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-weight: 500;
+}
+
+/* Authenticate button */
+.al-btn-auth {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 14px;
+  border: none;
+  border-radius: 10px;
+  background: #1a237e;
+  color: #fff;
+  font-family: 'Outfit', sans-serif;
+  font-size: 1rem;
+  font-weight: 800;
+  cursor: pointer;
+  letter-spacing: 0.3px;
+  transition: background 0.18s, transform 0.12s, box-shadow 0.18s;
+  box-shadow: 0 4px 16px rgba(26,35,126,0.35);
+}
+.al-btn-auth:hover:not(:disabled) {
+  background: #283593;
+  transform: translateY(-1px);
+  box-shadow: 0 8px 24px rgba(26,35,126,0.45);
+}
+.al-btn-auth:disabled { opacity: 0.72; cursor: not-allowed; }
+
+/* Spinner */
+.al-spinner {
+  width: 15px;
+  height: 15px;
+  border: 2px solid rgba(255,255,255,0.35);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: alSpin 0.7s linear infinite;
+  display: inline-block;
+}
+@keyframes alSpin { to { transform: rotate(360deg); } }
+
+/* Secure badge */
+.al-secure {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 0.78rem;
+  color: #9ca3af;
+}
+.al-secure-icon { width: 14px; height: 14px; }
+
+/* ── Footer ───────────────────────────────────────── */
+.al-footer-warn {
+  font-size: 0.75rem;
+  color: #9ca3af;
+  text-align: center;
+  max-width: 480px;
+}
+
+/* ── Responsive ───────────────────────────────────── */
+@media (max-width: 700px) {
+  .al-wrapper { flex-direction: column; }
+  .al-left-card { min-height: 200px; }
+  .al-hero-title, .al-hero-sub { font-size: 1.7rem; }
+  .al-right-card { padding: 28px 24px; }
+}
