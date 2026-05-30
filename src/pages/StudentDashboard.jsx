@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { collection, query, where, getDocs, updateDoc, doc, increment, onSnapshot, orderBy } from 'firebase/firestore';
+import { collection, query, where, getDocs, updateDoc, doc, increment, onSnapshot, orderBy, addDoc } from 'firebase/firestore';
 import { db } from '../firebaseconfig';
 import { getBadgesStatus } from '../utils/badgeSystem';
 import './styles/css/StudentDashboard.css';
@@ -200,7 +200,7 @@ export default function StudentDashboard({ onNavigateLogin }) {
     const setupUserListener = () => {
       try {
         const q = query(collection(db, 'users'), where('email', '==', loggedInUser));
-        unsubscribeUser = onSnapshot(q, (snapshot) => {
+        unsubscribeUser = onSnapshot(q, async (snapshot) => {
           if (!snapshot.empty) {
             const userDoc = snapshot.docs[0];
             const data = userDoc.data();
@@ -263,6 +263,27 @@ export default function StudentDashboard({ onNavigateLogin }) {
               setShowLevelUp(true);
             }
             setPrevLevel(newLevel);
+          } else {
+            // Document is empty! Create it if it is the demo user or any logged in user
+            try {
+              if (loggedInUser && loggedInUser.trim() !== '') {
+                await addDoc(collection(db, 'users'), {
+                  username: loggedInUser.split('@')[0],
+                  email: loggedInUser,
+                  password: 'password123',
+                  role: 'student',
+                  xp: 100,
+                  materiRead: 0,
+                  correctSoalIds: [],
+                  readMateriIds: [],
+                  lastClaimDate: '',
+                  welcomeBonusClaimed: true,
+                  createdAt: new Date().toISOString()
+                });
+              }
+            } catch (err) {
+              console.error('Failed to auto-create missing user document', err);
+            }
           }
           setLoading(false);
         }, (err) => {
@@ -511,7 +532,7 @@ export default function StudentDashboard({ onNavigateLogin }) {
             {/* Profile card */}
             <div className="sd-card sd-card-profile">
               <div className="sd-profile-top">
-                <UserAvatar size={48} />
+                <UserAvatar size={48} avatarUrl={userData.avatarUrl} avatarId={userData.avatarId} />
                 <div className="sd-profile-info">
                   <span className="sd-profile-name">{userData.username}</span>
                   <span className="sd-profile-level">Level {Math.floor(userData.xp / 200) + 1} Pelajar</span>

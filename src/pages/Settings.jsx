@@ -120,6 +120,7 @@ export default function Settings({ onSignOut, userData, onRefresh }) {
   const [newPassword, setNewPassword] = useState('');
   const [saved, setSaved] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
   
   // New States for Preview
   const [pendingFile, setPendingFile] = useState(null);
@@ -148,6 +149,7 @@ export default function Settings({ onSignOut, userData, onRefresh }) {
   const handleSave = async (e) => {
     e.preventDefault();
     setSaving(true);
+    setError('');
 
     let finalAvatarUrl = userData.avatarUrl;
 
@@ -171,7 +173,7 @@ export default function Settings({ onSignOut, userData, onRefresh }) {
           .from('avatar-profile')
           .upload(filePath, pendingFile);
 
-        if (uploadError) throw uploadError;
+        if (uploadError) throw new Error(`Gagal mengunggah foto profil ke Supabase: ${uploadError.message}`);
 
         const { data: { publicUrl } } = supabase.storage
           .from('avatar-profile')
@@ -208,12 +210,15 @@ export default function Settings({ onSignOut, userData, onRefresh }) {
         setPendingFile(null);
         setPreviewUrl(null);
         if (onRefresh) await onRefresh(); // Trigger dashboard update
+      } else {
+        throw new Error("Akun Anda tidak ditemukan di database Firestore. Silakan coba mendaftar ulang.");
       }
     } catch (err) {
       console.error('Failed to save profile', err);
+      setError(err.message || 'Terjadi kesalahan saat menyimpan profil.');
     } finally {
       setSaving(false);
-      setTimeout(() => setSaved(false), 2200);
+      setTimeout(() => setSaved(false), 3000);
     }
   };
 
@@ -303,6 +308,8 @@ export default function Settings({ onSignOut, userData, onRefresh }) {
               </div>
             </div>
           </section>
+
+          {error && <div className="st-error" role="alert">⚠️ {error}</div>}
 
           <button
             id="st-save-btn"

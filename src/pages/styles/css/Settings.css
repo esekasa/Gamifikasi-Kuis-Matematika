@@ -360,6 +360,22 @@
 .st-signout-btn svg { width: 17px; height: 17px; }
 .st-signout-btn:hover { background: #fee2e2; border-color: #ef4444; }
 
+.st-error {
+  background: #fee2e2;
+  border: 1px solid #fca5a5;
+  border-radius: 10px;
+  padding: 12px 16px;
+  font-size: 0.85rem;
+  color: #991b1b;
+  max-width: 480px;
+  line-height: 1.5;
+}
+.sd-dark .st-error {
+  background: rgba(239, 68, 68, 0.12);
+  border-color: rgba(239, 68, 68, 0.25);
+  color: #fca5a5;
+}
+
 /* ── Responsive ───────────────────────────────────── */
 @media (max-width: 900px) {
   .st-root { flex-direction: column; }
