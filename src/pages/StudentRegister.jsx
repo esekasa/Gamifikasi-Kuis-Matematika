@@ -50,16 +50,38 @@ export default function StudentRegister({ onNavigateLogin }) {
 
   const validate = () => {
     const errs = {};
-    if (!form.username.trim()) errs.username = 'Username wajib diisi.';
-    else if (form.username.length < 3) errs.username = 'Minimal 3 karakter.';
-    if (!form.email.trim()) errs.email = 'Email wajib diisi.';
-    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email))
-      errs.email = 'Masukkan email yang valid.';
+    
+    // Username validation
+    if (!form.username.trim()) {
+      errs.username = 'Username wajib diisi.';
+    } else if (form.username.length < 3) {
+      errs.username = 'Minimal 3 karakter.';
+    } else if (form.username.length > 20) {
+      errs.username = 'Maksimal 20 karakter.';
+    } else if (form.username.includes('--') || /['";#]/.test(form.username) || form.username.includes('/*')) {
+      errs.username = 'Username tidak boleh mengandung karakter khusus seperti \', ", ;, #, atau --.';
+    } else if (!/^[a-zA-Z0-9]+([ _-][a-zA-Z0-9]+)*$/.test(form.username)) {
+      errs.username = 'Username hanya boleh berisi huruf, angka, spasi, atau tanda hubung (-/_) tunggal di tengah.';
+    }
+
+    // Email validation
+    if (!form.email.trim()) {
+      errs.email = 'Email wajib diisi.';
+    } else if (form.email.includes('--') || /['";#]/.test(form.email) || form.email.includes('/*')) {
+      errs.email = 'Email tidak boleh mengandung karakter khusus seperti \', ", ;, #, atau --.';
+    } else if (!/^[a-zA-Z0-9][a-zA-Z0-9._%+-]*@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(form.email)) {
+      errs.email = 'Format email tidak valid. Email harus dimulai dengan huruf/angka dan menggunakan domain yang benar (contoh: nama@gmail.com).';
+    }
+
+    // Password validation
     if (!form.password) errs.password = 'Password wajib diisi.';
     else if (form.password.length < 8) errs.password = 'Minimal 8 karakter.';
+    
+    // Verify password validation
     if (!form.verifyPassword) errs.verifyPassword = 'Harap konfirmasi kata sandi Anda.';
     else if (form.password !== form.verifyPassword)
       errs.verifyPassword = 'Kata sandi tidak cocok.';
+
     return errs;
   };
 

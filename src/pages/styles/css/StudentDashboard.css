@@ -6,7 +6,7 @@
 
 /* ── Variables ─────────────────────────────────────────── */
 :root {
-  --sd-sidebar-w:   230px;
+  --sd-sidebar-w:   max(15%, 250px);
   --sd-topbar-h:    64px;
 
   --sd-navy:        #1a237e;
@@ -86,13 +86,13 @@
 }
 .sd-logo-name {
   font-family: 'Outfit', sans-serif;
-  font-size: 1.35rem;
+  font-size: 1.55rem;
   font-weight: 800;
   color: var(--sd-navy);
   letter-spacing: -0.4px;
 }
 .sd-logo-tag {
-  font-size: 0.62rem;
+  font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 2px;
   color: var(--sd-text-muted);
@@ -110,16 +110,16 @@
 .sd-nav-item {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   width: 100%;
-  padding: 10px 14px;
+  padding: 12px 16px;
   border: none;
   border-radius: 10px;
   background: transparent;
   cursor: pointer;
   font-family: 'Inter', sans-serif;
-  font-size: 0.88rem;
-  font-weight: 500;
+  font-size: 1.05rem;
+  font-weight: 600;
   color: var(--sd-text-muted);
   text-align: left;
   transition: background 0.15s, color 0.15s;
@@ -128,16 +128,23 @@
 .sd-nav-active {
   background: var(--sd-nav-active-bg) !important;
   color: var(--sd-nav-active-color) !important;
-  font-weight: 600;
+  font-weight: 700;
 }
 .sd-nav-icon {
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
   flex-shrink: 0;
   display: flex;
   align-items: center;
 }
-.sd-nav-icon svg { width: 18px; height: 18px; }
+.sd-nav-icon svg { width: 20px; height: 20px; }
+.sd-nav-icon i {
+  font-size: 1.15rem;
+  color: currentColor;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
 
 /* Theme Settings in Sidebar */
 .sd-theme-settings {
@@ -148,21 +155,21 @@
 .sd-darkmode {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   margin: 0 12px;
-  padding: 10px 14px;
+  padding: 12px 16px;
   border: none;
   border-radius: 10px;
   background: transparent;
   cursor: pointer;
   font-family: 'Inter', sans-serif;
-  font-size: 0.85rem;
-  font-weight: 500;
+  font-size: 1rem;
+  font-weight: 600;
   color: var(--sd-text-muted);
   transition: background 0.15s;
 }
 .sd-darkmode:hover { background: var(--sd-nav-active-bg); }
-.sd-darkmode-icon { font-size: 1rem; }
+.sd-darkmode-icon { font-size: 1.15rem; }
 
 /* ── TOP BAR ───────────────────────────────────────────── */
 .sd-main {

@@ -23,6 +23,15 @@ export function useMateri() {
             const userData = userSnap.docs[0].data();
             setReadMateriIds(userData.readMateriIds || []);
           }
+
+          // Restore saved slide progress
+          const savedProgress = localStorage.getItem(`materi_slide_${loggedInUser}`);
+          if (savedProgress) {
+            const parsed = parseInt(savedProgress, 10);
+            if (!isNaN(parsed) && parsed >= 1) {
+              setCurrentSlide(parsed);
+            }
+          }
         }
 
         const snapshot = await getDocs(query(collection(db, 'materi'), orderBy('createdAt', 'asc')));
@@ -43,10 +52,18 @@ export function useMateri() {
     fetchMateriAndUser();
   }, []);
 
+  const saveProgress = (n) => {
+    const loggedInUser = localStorage.getItem('loggedInUser') || sessionStorage.getItem('loggedInUser');
+    if (loggedInUser) {
+      localStorage.setItem(`materi_slide_${loggedInUser}`, n);
+    }
+  };
+
   const goTo = (n) => {
     const TOTAL_SLIDES = slides.length;
     if (n >= 1 && n <= TOTAL_SLIDES) {
       setCurrentSlide(n);
+      saveProgress(n);
       setFinished(false);
     }
   };
@@ -75,6 +92,12 @@ export function useMateri() {
     
     if (isLastSlide) {
       setFinished(true);
+      saveProgress(1); // Set to 1 in storage
+      // Reset slide to 1 after a short delay so they can read again
+      setTimeout(() => {
+        setCurrentSlide(1);
+        setFinished(false);
+      }, 1500);
     } else {
       goTo(currentSlide + 1);
     }

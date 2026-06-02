@@ -151,6 +151,33 @@ export default function Settings({ onSignOut, userData, onRefresh }) {
     setSaving(true);
     setError('');
 
+    // Username validation
+    if (!username.trim()) {
+      setError('Username wajib diisi.');
+      setSaving(false);
+      return;
+    }
+    if (username.length < 3) {
+      setError('Minimal 3 karakter untuk username.');
+      setSaving(false);
+      return;
+    }
+    if (username.length > 20) {
+      setError('Maksimal 20 karakter untuk username.');
+      setSaving(false);
+      return;
+    }
+    if (username.includes('--') || /['";#]/.test(username) || username.includes('/*')) {
+      setError('Username tidak boleh mengandung karakter khusus seperti \', ", ;, #, atau --.');
+      setSaving(false);
+      return;
+    }
+    if (!/^[a-zA-Z0-9]+([ _-][a-zA-Z0-9]+)*$/.test(username)) {
+      setError('Username hanya boleh berisi huruf, angka, spasi, atau tanda hubung (-/_) tunggal di tengah.');
+      setSaving(false);
+      return;
+    }
+
     let finalAvatarUrl = userData.avatarUrl;
 
     try {

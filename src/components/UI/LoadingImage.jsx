@@ -51,7 +51,7 @@ export default function LoadingImage({ src, alt, className, style, containerStyl
         position: 'relative', 
         display: 'flex', 
         alignItems: 'center', 
-        justify: 'center', 
+        justifyContent: 'center', 
         width: '100%', 
         height: '100%',
         minHeight: loading ? '120px' : 'auto',
@@ -132,10 +132,12 @@ export default function LoadingImage({ src, alt, className, style, containerStyl
           alt={alt}
           className={className}
           style={{ 
-            display: loading ? 'none' : 'block',
+            opacity: loading ? 0 : 1,
+            position: loading ? 'absolute' : 'relative',
             width: '100%',
             height: '100%',
             objectFit: imageFit,
+            transition: 'opacity 0.2s ease-in-out',
             ...style 
           }}
           onLoad={() => setLoading(false)}

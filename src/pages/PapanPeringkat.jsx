@@ -61,8 +61,13 @@ function TrophyIcon() {
 /* ── Podium card ────────────────────────────────────────── */
 function PodiumCard({ player }) {
   const xpFormatted = (player.xp || 0).toLocaleString();
+  let rankClass = '';
+  if (player.rank === 1) rankClass = 'pp-pod-card-gold';
+  else if (player.rank === 2) rankClass = 'pp-pod-card-silver';
+  else if (player.rank === 3) rankClass = 'pp-pod-card-bronze';
+
   return (
-    <div className={`pp-pod-card ${player.featured ? 'pp-pod-card-first' : ''}`}>
+    <div className={`pp-pod-card ${player.featured ? 'pp-pod-card-first' : ''} ${rankClass}`}>
       {/* Rank indicator */}
       {player.featured ? (
         <TrophyIcon />
@@ -104,7 +109,7 @@ function PodiumCard({ player }) {
           <span className="pp-bl">Tasks</span>
           <span className="pp-bv">{player.tasksCompleted || 0}</span>
         </div>
-        <div className={`pp-breakdown-row ${player.featured ? 'pp-breakdown-hard' : ''}`}>
+        <div className="pp-breakdown-row">
           <span className="pp-bl">Role</span>
           <span className="pp-bv">Student</span>
         </div>
@@ -158,26 +163,28 @@ export default function PapanPeringkat() {
         const snapshot = await getDocs(q);
         const colors = ['#00897b', '#5c6bc0', '#e67e22', '#3949ab', '#c2185b', '#546e7a', '#6d4c41', '#2e7d32', '#6a1b9a', '#00838f'];
         
-        const fetchedPlayers = snapshot.docs.map((doc, index) => {
-          const data = doc.data();
-          const name = data.username || 'Anonymous';
-          const initials = name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
-          
-          return {
-            rank: index + 1,
-            name: name,
-            email: data.email,
-            major: 'Academy Student',
-            xp: data.xp || 0,
-            materiRead: data.materiRead || 0,
-            tasksCompleted: data.tasksCompleted || 0,
-            avatarUrl: data.avatarUrl || null,
-            avatarId: data.avatarId || null,
-            initials: initials,
-            color: colors[index % colors.length],
-            featured: index === 0
-          };
-        });
+        const fetchedPlayers = snapshot.docs
+          .map(doc => ({ id: doc.id, ...doc.data() }))
+          .filter(data => data.role === 'student')
+          .map((data, index) => {
+            const name = data.username || 'Anonymous';
+            const initials = name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
+            
+            return {
+              rank: index + 1,
+              name: name,
+              email: data.email,
+              major: 'Academy Student',
+              xp: data.xp || 0,
+              materiRead: data.materiRead || 0,
+              tasksCompleted: data.tasksCompleted || 0,
+              avatarUrl: data.avatarUrl || null,
+              avatarId: data.avatarId || null,
+              initials: initials,
+              color: colors[index % colors.length],
+              featured: index === 0
+            };
+          });
         setPlayers(fetchedPlayers);
       } catch (err) {
         console.error('Failed to fetch rankings', err);

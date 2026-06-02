@@ -38,13 +38,7 @@ const NAV_ITEMS = [
   {
     id: 'soal',
     label: 'Soal',
-    icon: (
-      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6">
-        <circle cx="10" cy="10" r="8" />
-        <path d="M10 6v.5M10 9.5C10 8.7 11.5 8 11.5 6.8A1.5 1.5 0 008.5 6" strokeLinecap="round" />
-        <circle cx="10" cy="13.5" r=".75" fill="currentColor" />
-      </svg>
-    ),
+    icon: <i className="fa-solid fa-square-poll-horizontal"></i>,
   },
   {
     id: 'leaderboard',
@@ -271,7 +265,7 @@ export default function StudentDashboard({ onNavigateLogin }) {
                   username: loggedInUser.split('@')[0],
                   email: loggedInUser,
                   password: 'password123',
-                  role: 'student',
+                  role: userRole || 'student',
                   xp: 100,
                   materiRead: 0,
                   correctSoalIds: [],
@@ -307,8 +301,11 @@ export default function StudentDashboard({ onNavigateLogin }) {
         const qRank = query(collection(db, 'users'), where('role', '==', 'student'), orderBy('xp', 'desc'));
         const rSnap = await getDocs(qRank);
         let rank = 0;
-        rSnap.docs.forEach((doc, index) => {
-           if(doc.data().email === loggedInUser) rank = index + 1;
+        const students = rSnap.docs
+          .map(doc => ({ id: doc.id, ...doc.data() }))
+          .filter(data => data.role === 'student');
+        students.forEach((data, index) => {
+           if(data.email === loggedInUser) rank = index + 1;
         });
         setUserRank(rank);
       } catch (err) {

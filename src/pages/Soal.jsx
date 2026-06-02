@@ -5,9 +5,51 @@ import LoadingImage from '../components/UI/LoadingImage';
 import './styles/css/Soal.css';
 
 const TIERS = [
-  { id: 'mudah', label: 'Mudah', icon: '😊', xp: '+5 XP/soal', desc: 'Soal-soal dasar untuk memperkuat pemahaman konsep awal.', minutes: 10, featured: false },
-  { id: 'sedang', label: 'Sedang', icon: '⚙️', xp: '+10 XP/soal', desc: 'Tantangan analitis yang menguji penerapan konsep.', minutes: 25, featured: false },
-  { id: 'sulit', label: 'Sulit', icon: '🔥', xp: '+15 XP/soal', desc: 'Evaluasi komprehensif dengan studi kasus kompleks.', minutes: 45, featured: true },
+  { 
+    id: 'mudah', 
+    label: 'Mudah', 
+    iconClass: 'fa-solid fa-square-poll-horizontal', 
+    iconColor: '#16a34a', 
+    xp: '+5 XP/soal', 
+    desc: 'Sangat cocok untuk memulai! Soal-soal dasar ini dirancang khusus untuk memperkuat pemahaman awal kamu mengenai konsep pecahan dasar, menyederhanakan pecahan, pecahan senilai, hingga operasi penjumlahan dan pengurangan pecahan dengan penyebut sama.',
+    topics: [
+      'Konsep Dasar & Visualisasi Pecahan',
+      'Pecahan Senilai & Menyederhanakan',
+      'Penjumlahan & Pengurangan Sederhana'
+    ],
+    minutes: 10, 
+    featured: false 
+  },
+  { 
+    id: 'sedang', 
+    label: 'Sedang', 
+    iconClass: 'fa-solid fa-square-poll-horizontal', 
+    iconColor: '#ea580c', 
+    xp: '+10 XP/soal', 
+    desc: 'Tingkatkan kemampuanmu! Tantangan tingkat menengah ini menguji penerapan konsep pecahan dalam situasi yang lebih analitis, termasuk perkalian, pembagian pecahan, konversi ke desimal dan persen, pecahan campuran, serta perbandingan nilai pecahan.',
+    topics: [
+      'Perkalian & Pembagian Pecahan',
+      'Desimal, Persen & Pecahan Campuran',
+      'Perbandingan & Urutan Nilai Pecahan'
+    ],
+    minutes: 25, 
+    featured: false 
+  },
+  { 
+    id: 'sulit', 
+    label: 'Sulit', 
+    iconClass: 'fa-solid fa-square-poll-horizontal', 
+    iconColor: '#dc2626', 
+    xp: '+15 XP/soal', 
+    desc: 'Uji batas kemampuanmu! Evaluasi komprehensif tingkat lanjut ini menyajikan soal cerita kontekstual kompleks kehidupan sehari-hari, operasi hitung campuran berbagai bentuk pecahan, analisis data pecahan, hingga pemecahan masalah (problem solving) logika tingkat tinggi.',
+    topics: [
+      'Operasi Hitung Campuran Kompleks',
+      'Soal Cerita & Aplikasi Nyata Pecahan',
+      'Analisis Data & Pemecahan Masalah Logika'
+    ],
+    minutes: 45, 
+    featured: true 
+  },
 ];
 
 function TierCard({ tier, questionCount, onStart, isLocked, lockMessage }) {
@@ -21,11 +63,24 @@ function TierCard({ tier, questionCount, onStart, isLocked, lockMessage }) {
         </div>
       )}
       <div className="sq-menu-card-top">
-        <div className="sq-menu-icon-bg"><span>{tier.icon}</span></div>
+        <div className="sq-menu-icon-bg" style={{ background: 'transparent', border: 'none' }}>
+          <i className={tier.iconClass} style={{ fontSize: '3.2rem', color: tier.iconColor }} />
+        </div>
         <span className={`sq-menu-xp-badge ${isFeatured ? 'sq-menu-xp-badge-featured' : ''}`}>{tier.xp}</span>
       </div>
       <h2 className="sq-menu-card-title">{tier.label}</h2>
       <p className="sq-menu-card-desc">{tier.desc}</p>
+      
+      {tier.topics && (
+        <ul className="sq-menu-card-topics">
+          {tier.topics.map((topic, index) => (
+            <li key={index}>
+              <span className="sq-topic-dot" style={{ background: tier.iconColor }} />
+              {topic}
+            </li>
+          ))}
+        </ul>
+      )}
       
       {isFeatured ? (
         <button className="sq-menu-btn-primary" onClick={() => onStart(tier)} disabled={isLocked}>
@@ -45,41 +100,86 @@ function TierCard({ tier, questionCount, onStart, isLocked, lockMessage }) {
 
 function QuizView({ tier, onClose }) {
   const questions = tier.questions || [];
+
+  // Timer limits per difficulty (in seconds)
+  const TIMER_LIMITS = { mudah: 60, sedang: 120, sulit: 240 };
+  const INITIAL_TIME = TIMER_LIMITS[tier.id] || 120;
+
   const [currentIndex, setCurrentIndex] = useState(0);
   const [answered, setAnswered] = useState(null);
   const [submitted, setSubmitted] = useState(false);
   const [score, setScore] = useState(0);
   const [finished, setFinished] = useState(false);
-  const [displayOptions, setDisplayOptions] = useState([]); // Array of {text, isCorrect}
+  const [displayOptions, setDisplayOptions] = useState([]);
   const [displayCorrect, setDisplayCorrect] = useState('');
-  const [correctIds, setCorrectIds] = useState([]); // Tracking correct IDs in this session
+  const [correctIds, setCorrectIds] = useState([]);
+  const [timeLeft, setTimeLeft] = useState(INITIAL_TIME);
+  const [isTimeout, setIsTimeout] = useState(false);
 
   const currentQ = questions[currentIndex];
+  const autoNextTimeoutRef = useRef(null);
+  const timerIntervalRef = useRef(null);
 
+  // Format seconds to MM:SS
+  const formatTime = (secs) => {
+    const m = Math.floor(secs / 60).toString().padStart(2, '0');
+    const s = (secs % 60).toString().padStart(2, '0');
+    return `${m}:${s}`;
+  };
+
+  // Reset display options when question changes
   useEffect(() => {
     if (currentQ) {
       const optionsArray = ['A', 'B', 'C', 'D'].map(key => ({
         text: currentQ.options[key],
         isCorrect: key === currentQ.correct
       }));
-      
       setDisplayOptions(optionsArray);
       setDisplayCorrect(currentQ.correct);
     }
   }, [currentIndex, questions]);
 
-  const autoNextTimeoutRef = useRef(null);
+  // Reset timer on each new question
+  useEffect(() => {
+    setTimeLeft(INITIAL_TIME);
+    setIsTimeout(false);
+    return () => {
+      if (timerIntervalRef.current) clearInterval(timerIntervalRef.current);
+    };
+  }, [currentIndex]);
 
+  // Countdown timer
+  useEffect(() => {
+    if (submitted || finished) {
+      if (timerIntervalRef.current) clearInterval(timerIntervalRef.current);
+      return;
+    }
+    timerIntervalRef.current = setInterval(() => {
+      setTimeLeft(prev => {
+        if (prev <= 1) {
+          clearInterval(timerIntervalRef.current);
+          // Time's up — auto-fail this question
+          setIsTimeout(true);
+          setSubmitted(true);
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+    return () => {
+      if (timerIntervalRef.current) clearInterval(timerIntervalRef.current);
+    };
+  }, [submitted, finished, currentIndex]);
+
+  // Auto-advance to next question after answering
   useEffect(() => {
     if (submitted) {
       autoNextTimeoutRef.current = setTimeout(() => {
         handleNext();
-      }, 3000);
+      }, 5000);
     }
     return () => {
-      if (autoNextTimeoutRef.current) {
-        clearTimeout(autoNextTimeoutRef.current);
-      }
+      if (autoNextTimeoutRef.current) clearTimeout(autoNextTimeoutRef.current);
     };
   }, [submitted, currentIndex]);
 
@@ -92,12 +192,14 @@ function QuizView({ tier, onClose }) {
       setCurrentIndex(currentIndex + 1);
       setAnswered(null);
       setSubmitted(false);
+      setIsTimeout(false);
     } else {
       handleFinish();
     }
   };
 
   const handleSubmit = () => {
+    if (timerIntervalRef.current) clearInterval(timerIntervalRef.current);
     setSubmitted(true);
     if (answered === displayCorrect) {
       setScore(s => s + 1);
@@ -128,7 +230,6 @@ function QuizView({ tier, onClose }) {
         if (tier.id === 'sedang') updateData.correctSedang = increment(score);
         if (tier.id === 'sulit') updateData.correctSulit = increment(score);
 
-        // -- LOGIKA TAMBAHAN UNTUK BADGES --
         const isPerfect = questions.length > 0 && score === questions.length;
         if (isPerfect) {
           updateData.perfectQuizzes = increment(1);
@@ -159,6 +260,8 @@ function QuizView({ tier, onClose }) {
     </div>
   );
 
+  const isTimeLow = timeLeft <= 10 && !submitted;
+
   return (
     <div className="sq-quiz-container">
       <button className="sq-quiz-back-btn" onClick={onClose}>← Kembali ke Menu</button>
@@ -172,12 +275,19 @@ function QuizView({ tier, onClose }) {
             <div className="sq-quiz-prog-label">Soal {currentIndex + 1} / {questions.length}</div>
             <div className="sq-quiz-prog-track"><div className="sq-quiz-prog-bar" style={{width:`${((currentIndex+1)/questions.length)*100}%`}} /></div>
           </div>
+          {/* Countdown Timer */}
+          <div className={isTimeLow ? 'sq-quiz-timer-low' : ''}>
+            <div className="sq-quiz-timer-box">
+              <span className="sq-quiz-timer-icon">⏱️</span>
+              <span className="sq-quiz-timer-text">{formatTime(timeLeft)}</span>
+            </div>
+          </div>
         </div>
         <div className="sq-quiz-content">
           {currentQ && (
             <>
               {currentQ.imageKey && (
-                <div style={{width:'100%', height: 240, maxHeight:300, borderRadius:16, overflow:'hidden', border:'1px solid #eee', marginBottom:24}}>
+                <div className="sq-quiz-question-image-container">
                   <LoadingImage
                     src={currentQ.imageKey.startsWith('http') ? currentQ.imageKey : localStorage.getItem(currentQ.imageKey)}
                     alt="Q"
@@ -210,9 +320,16 @@ function QuizView({ tier, onClose }) {
                 ))}
               </div>
               {submitted && (
-                <div className={`sq-quiz-feedback ${answered===displayCorrect?'sq-quiz-fb-correct':'sq-quiz-fb-wrong'}`}>
-                  {answered===displayCorrect ? '✓ Jawaban Anda Benar!' : `✗ Kurang Tepat. Jawaban yang benar adalah ${displayCorrect}.`}
-                </div>
+                isTimeout
+                  ? (
+                    <div className="sq-quiz-timeout-feedback">
+                      ⏱️ Waktu Habis! Jawaban yang benar adalah <strong>{displayCorrect}</strong>.
+                    </div>
+                  ) : (
+                    <div className={`sq-quiz-feedback ${answered===displayCorrect?'sq-quiz-fb-correct':'sq-quiz-fb-wrong'}`}>
+                      {answered===displayCorrect ? '✓ Jawaban Anda Benar!' : `✗ Kurang Tepat. Jawaban yang benar adalah ${displayCorrect}.`}
+                    </div>
+                  )
               )}
             </>
           )}
@@ -224,7 +341,7 @@ function QuizView({ tier, onClose }) {
             <>
               <button className="sq-quiz-btn-confirm" onClick={handleNext}>{currentIndex+1 < questions.length ? 'Soal Berikutnya' : 'Selesai'}</button>
               <div className="sq-quiz-auto-next-container">
-                <span className="sq-quiz-auto-next-text">Lanjut otomatis dalam 3 detik...</span>
+                <span className="sq-quiz-auto-next-text">Lanjut otomatis dalam 5 detik...</span>
                 <div className="sq-quiz-auto-next-bar-track">
                   <div className="sq-quiz-auto-next-bar-fill" />
                 </div>

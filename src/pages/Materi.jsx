@@ -100,6 +100,29 @@ export default function Materi({ onRedirectDashboard }) {
     }
   }, [loading, slides]);
 
+  // Preload adjacent slide images in the background for instant transitions
+  useEffect(() => {
+    if (slides && slides.length > 0) {
+      // Preload next 3 slides and previous 1 slide
+      const preloadOffsets = [-1, 1, 2, 3];
+      preloadOffsets.forEach(offset => {
+        const targetIdx = (currentSlide - 1) + offset;
+        if (targetIdx >= 0 && targetIdx < slides.length) {
+          const targetSlide = slides[targetIdx];
+          if (targetSlide && targetSlide.imageKey) {
+            const targetSrc = targetSlide.imageKey.startsWith('http')
+              ? targetSlide.imageKey
+              : localStorage.getItem(targetSlide.imageKey);
+            if (targetSrc) {
+              const img = new Image();
+              img.src = targetSrc;
+            }
+          }
+        }
+      });
+    }
+  }, [currentSlide, slides]);
+
   if (loading) return <div className="mt-root"><p style={{padding: '2rem'}}>Memuat materi...</p></div>;
 
   if (showEmptyModal) {
